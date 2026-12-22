@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Monique Tecnologia</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Doto:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --azul:    #0057B8;
+      --laranja: #FF6B2B;
+      --rosa:    #FF3E8A;
+      --branco:  #FFFFFF;
+      --quase:   #080C14;
+      --tinta:   #F0F4FF;
+      --mute:    #8B95A8;
+      --borda:   rgba(255,255,255,0.09);
+      --sombra:  0 4px 20px rgba(0,0,0,0.4);
+      --sombra-card: 0 8px 32px rgba(0,0,0,0.4);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: var(--quase);
+      font-family: 'Inter', sans-serif;
+      color: var(--tinta);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 32px 20px 60px;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    canvas#particles {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .grid-bg {
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(0,87,184,0.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,87,184,0.06) 1px, transparent 1px);
+      background-size: 40px 40px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .glow-top {
+      position: fixed;
+      top: -200px; left: 50%;
+      transform: translateX(-50%);
+      width: 700px; height: 500px;
+      background: radial-gradient(ellipse, rgba(0,87,184,0.25) 0%, transparent 70%);
+      pointer-events: none; z-index: 0;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 460px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ── Mac Window base ── */
+    .window {
+      background: #0E1520;
+      border: 1px solid var(--borda);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: var(--sombra-card);
+    }
+
+    .window-bar {
+      background: #1C2535;
+      padding: 9px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border-bottom: 1px solid var(--borda);
+    }
+
+    .mac-dots { display: flex; gap: 6px; flex-shrink: 0; }
+    .mac-dot  { width: 11px; height: 11px; border-radius: 50%; }
+    .mac-dot:nth-child(1) { background: #FF5F57; }
+    .mac-dot:nth-child(2) { background: #FEBC2E; }
+    .mac-dot:nth-child(3) { background: #28C840; }
+
+    .window-title {
+      font-family: 'Inter', sans-serif;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--mute);
+      flex: 1;
+      text-align: center;
+      letter-spacing: 0.3px;
+    }
+
+    .window-content { padding: 24px 26px 28px; }
+
+    /* Perfil branco */
+    .window-perfil { background: #FFFFFF; border-color: rgba(0,0,0,0.08); }
+    .window-perfil .window-bar { background: #F4F6F9; border-bottom-color: rgba(0,0,0,0.08); }
+    .window-perfil .window-title { color: #6B7686; }
+    .window-perfil .name { color: #16202E; }
+    .window-perfil .tagline { color: #6B7686; }
+    .window-perfil .tagline strong { color: #16202E; }
+
+    /* ── Perfil ── */
+    .profile-content {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Traços coloridos */
+    .tracos { display: flex; gap: 6px; margin-bottom: 2px; }
+    .tracos span { width: 28px; height: 5px; border-radius: 999px; }
+    .tracos span:nth-child(1) { background: var(--azul); }
+    .tracos span:nth-child(2) { background: var(--laranja); }
+    .tracos span:nth-child(3) { background: var(--rosa); }
+
+    .name {
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--tinta);
+      text-align: center;
+      letter-spacing: -0.3px;
+    }
+
+    .name::after {
+      content: '|';
+      animation: blink 1s infinite;
+      color: var(--azul);
+      margin-left: 2px;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0; }
+    }
+
+    .handle {
+      font-family: 'Doto', monospace;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--laranja);
+      letter-spacing: 0.5px;
+      margin-top: -4px;
+    }
+
+    .tagline {
+      font-size: 13px;
+      color: var(--mute);
+      text-align: center;
+      line-height: 1.7;
+      max-width: 310px;
+    }
+
+    .tagline strong { color: var(--tinta); font-weight: 600; }
+
+    /* ── Redes sociais ── */
+    .social-block {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 0;
+    }
+
+    .social-label {
+      font-family: 'Inter', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--mute);
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+    }
+
+    .social-icons {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .social-btn {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 13px;
+      border-radius: 100px;
+      border: 1px solid rgba(0,0,0,0.08);
+      background: #FFFFFF;
+      text-decoration: none;
+      color: #16202E;
+      font-size: 11px;
+      font-weight: 600;
+      box-shadow: var(--sombra-card);
+      transition: all 0.2s ease;
+    }
+
+    .social-btn:hover {
+      background: var(--azul);
+      border-color: var(--azul);
+      color: #fff;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 16px rgba(0,87,184,0.25);
+    }
+
+    /* ── Divisores ── */
+    .section-divider {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .section-divider-line {
+      flex: 1;
+      height: 1px;
+      background: var(--borda);
+    }
+
+    .section-divider-label {
+      font-family: 'Inter', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--mute);
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    /* ── Botões (janela clicável) ── */
+    .btn-window {
+      text-decoration: none;
+      display: block;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid var(--borda);
+      box-shadow: var(--sombra-card);
+      transition: transform 0.18s ease, box-shadow 0.2s ease;
+      position: relative;
+    }
+
+    /* Shimmer */
+    .btn-window::after {
+      content: '';
+      position: absolute;
+      top: 0; left: -100%;
+      width: 55%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.18), transparent);
+      animation: shimmer 3.5s infinite;
+      pointer-events: none;
+    }
+
+    @keyframes shimmer {
+      0%   { left: -100%; }
+      50%  { left: 150%; }
+      100% { left: 150%; }
+    }
+
+    .btn-window:hover { transform: translateY(-3px); }
+    .btn-window:active { transform: translateY(-1px); }
+
+    /* Barra colorida no topo de cada botão */
+    .btn-bar {
+      padding: 9px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border-bottom: 1px solid rgba(255,255,255,0.15);
+    }
+
+    .btn-bar .window-title { color: rgba(255,255,255,0.9); }
+
+    .btn-content {
+      padding: 18px 20px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .btn-emoji { font-size: 22px; flex-shrink: 0; }
+
+    .btn-left { display: flex; flex-direction: column; gap: 4px; flex: 1; }
+
+    .btn-title {
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 15px;
+      font-weight: 600;
+      color: #fff;
+      line-height: 1.3;
+    }
+
+    .btn-sub {
+      font-size: 12px;
+      color: rgba(255,255,255,0.8);
+      line-height: 1.55;
+    }
+
+    .btn-cta {
+      flex-shrink: 0;
+      background: rgba(255,255,255,0.2);
+      border: 1px solid rgba(255,255,255,0.4);
+      border-bottom: 2px solid rgba(0,0,0,0.15);
+      border-right: 2px solid rgba(0,0,0,0.15);
+      color: #fff;
+      font-family: 'Inter', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 5px;
+      white-space: nowrap;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 100px;
+      margin-top: 2px;
+      width: fit-content;
+      background: rgba(255,255,255,0.2);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.3);
+    }
+
+    .counter-dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: #28C840;
+      animation: pulse-dot 1.5s infinite;
+      flex-shrink: 0;
+    }
+
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(0.7); }
+    }
+
+    /* ── Cores por botão ── */
+    /* Grupo - Azul */
+    .btn-grupo .btn-bar { background: var(--azul); }
+    .btn-grupo .btn-content { background: linear-gradient(135deg, #003d85, #0068d6); }
+    .btn-grupo { animation: neon-azul 3s ease-in-out infinite; }
+    @keyframes neon-azul {
+      0%,100% { box-shadow: 0 0 8px rgba(0,87,184,0.3), var(--sombra-card); }
+      50%      { box-shadow: 0 0 20px rgba(0,87,184,0.55), var(--sombra-card); }
+    }
+
+    /* Claude na Prática - Laranja - DESTAQUE */
+    .btn-claude .btn-bar { background: var(--laranja); }
+    .btn-claude .btn-content { background: linear-gradient(135deg, #7a2800, #b83d10, #FF6B2B); }
+    .btn-claude { animation: neon-laranja 2s ease-in-out infinite; border: 2px solid rgba(255,107,43,0.6) !important; }
+    @keyframes neon-laranja {
+      0%,100% { box-shadow: 0 0 10px rgba(255,107,43,0.4), 0 0 30px rgba(255,107,43,0.15); }
+      50%      { box-shadow: 0 0 22px rgba(255,107,43,0.7), 0 0 50px rgba(255,107,43,0.3); }
+    }
+
+    /* Consultoria - Rosa */
+    .btn-mentoria .btn-bar { background: var(--rosa); }
+    .btn-mentoria .btn-content { background: linear-gradient(135deg, #7B0D6E, #C4186A, #FF3E8A); }
+    .btn-mentoria { animation: neon-rosa 3s ease-in-out infinite; }
+    @keyframes neon-rosa {
+      0%,100% { box-shadow: 0 0 8px rgba(255,62,138,0.3), var(--sombra-card); }
+      50%      { box-shadow: 0 0 20px rgba(255,62,138,0.55), var(--sombra-card); }
+    }
+
+    /* Convites - Verde */
+    .btn-convites .btn-bar { background: #1A7A4A; }
+    .btn-convites .btn-content { background: linear-gradient(135deg, #0A3020, #1A9C5C); }
+    .btn-convites { animation: neon-verde 3s ease-in-out infinite; }
+    @keyframes neon-verde {
+      0%,100% { box-shadow: 0 0 8px rgba(26,156,92,0.3), var(--sombra-card); }
+      50%      { box-shadow: 0 0 20px rgba(26,156,92,0.55), var(--sombra-card); }
+    }
+
+    /* Ferramentas - Prata */
+    .btn-ferramentas .btn-bar { background: #5A6480; }
+    .btn-ferramentas .btn-content { background: linear-gradient(135deg, #3A3F55, #7A8AAA); }
+    .btn-ferramentas { animation: neon-prata 3s ease-in-out infinite; }
+    @keyframes neon-prata {
+      0%,100% { box-shadow: 0 0 8px rgba(122,138,170,0.25), var(--sombra-card); }
+      50%      { box-shadow: 0 0 20px rgba(122,138,170,0.5), var(--sombra-card); }
+    }
+
+    /* Produtos - Dourado */
+    .btn-produtos .btn-bar { background: #8B6914; }
+    .btn-produtos .btn-content { background: linear-gradient(135deg, #4A3508, #CCA020); }
+    .btn-produtos { animation: neon-dourado 3s ease-in-out infinite; }
+    @keyframes neon-dourado {
+      0%,100% { box-shadow: 0 0 8px rgba(204,160,32,0.3), var(--sombra-card); }
+      50%      { box-shadow: 0 0 20px rgba(204,160,32,0.55), var(--sombra-card); }
+    }
+
+    /* ── Destaque Claude (glow wrapper) ── */
+    .destaque-wrapper {
+      position: relative;
+    }
+
+    .destaque-wrapper::before {
+      content: '';
+      position: absolute;
+      inset: -4px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, var(--laranja), var(--rosa));
+      opacity: 0.3;
+      filter: blur(10px);
+      animation: glow-pulse 2s ease-in-out infinite;
+      z-index: 0;
+    }
+
+    .destaque-wrapper .btn-window { position: relative; z-index: 1; }
+
+    @keyframes glow-pulse {
+      0%,100% { opacity: 0.25; }
+      50%      { opacity: 0.5; }
+    }
+
+    /* Barra de destaque integrada */
+    .destaque-bar {
+      background: #FF9500;
+      padding: 10px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      animation: neon-bar 1.8s ease-in-out infinite;
+    }
+
+    @keyframes neon-bar {
+      0%,100% { box-shadow: 0 0 16px rgba(255,149,0,0.5), inset 0 -1px 0 rgba(0,0,0,0.12); }
+      50%      { box-shadow: 0 0 32px rgba(255,149,0,0.95), inset 0 -1px 0 rgba(0,0,0,0.12); }
+    }
+
+    .destaque-bar-left {
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      color: #2A1500;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+    }
+
+    .destaque-bar-right {
+      font-family: 'Inter', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      color: rgba(42,21,0,0.78);
+      white-space: nowrap;
+    }
+
+    /* ── Footer ── */
+    .footer {
+      text-align: center;
+      font-family: 'Inter', sans-serif;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--mute);
+      padding-top: 6px;
+      letter-spacing: 0.3px;
+    }
+
+    /* ── Animações entrada ── */
+    .container > * {
+      opacity: 0;
+      transform: translateY(16px);
+      animation: rise 0.5s cubic-bezier(0.16,1,0.3,1) forwards;
+    }
+    .container > *:nth-child(1)  { animation-delay: 0.04s; }
+    .container > *:nth-child(2)  { animation-delay: 0.09s; }
+    .container > *:nth-child(3)  { animation-delay: 0.13s; }
+    .container > *:nth-child(4)  { animation-delay: 0.17s; }
+    .container > *:nth-child(5)  { animation-delay: 0.21s; }
+    .container > *:nth-child(6)  { animation-delay: 0.25s; }
+    .container > *:nth-child(7)  { animation-delay: 0.29s; }
+    .container > *:nth-child(8)  { animation-delay: 0.33s; }
+    .container > *:nth-child(9)  { animation-delay: 0.37s; }
+    .container > *:nth-child(10) { animation-delay: 0.41s; }
+    .container > *:nth-child(11) { animation-delay: 0.45s; }
+    .container > *:nth-child(12) { animation-delay: 0.49s; }
+
+    @keyframes rise {
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="particles"></canvas>
+  <div class="grid-bg"></div>
+  <div class="glow-top"></div>
+
+  <div class="container">
+
+    <!-- Perfil -->
+    <div class="window window-perfil">
+      <div class="window-bar">
+        <div class="mac-dots">
+          <div class="mac-dot"></div>
+          <div class="mac-dot"></div>
+          <div class="mac-dot"></div>
+        </div>
+        <div class="window-title">moniquetecnologia.com</div>
+      </div>
+      <div class="window-content">
+        <div class="profile-content">
+          <div class="tracos"><span></span><span></span><span></span></div>
+          <div class="name">Monique Wasserman</div>
+          <div class="handle">@moniquetecnologia</div>
+          <div class="tagline">
+            Traduzo a tecnologia pra se tornar <strong>fácil, prática e aplicável</strong> na sua rotina.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Redes sociais -->
+    <div class="social-block">
+      <div class="social-label">Me acompanhe</div>
+      <div class="social-icons">
+        <a href="https://www.instagram.com/moniquetecnologia" class="social-btn" target="_blank">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+          Instagram
+        </a>
+        <a href="https://www.youtube.com/@MoniqueTecnologia" class="social-btn" target="_blank">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M23.495 6.205a3.007 3.007 0 0 0-2.088-2.088c-1.87-.501-9.396-.501-9.396-.501s-7.507-.01-9.396.501A3.007 3.007 0 0 0 .527 6.205a31.247 31.247 0 0 0-.522 5.805 31.247 31.247 0 0 0 .522 5.783 3.007 3.007 0 0 0 2.088 2.088c1.868.502 9.396.502 9.396.502s7.506 0 9.396-.502a3.007 3.007 0 0 0 2.088-2.088 31.247 31.247 0 0 0 .5-5.783 31.247 31.247 0 0 0-.5-5.805zM9.609 15.601V8.408l6.264 3.602z"/></svg>
+          YouTube
+        </a>
+        <a href="https://www.tiktok.com/@moniquetecnologia" class="social-btn" target="_blank">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1V9.01a6.32 6.32 0 0 0-.79-.05 6.34 6.34 0 0 0-6.34 6.34 6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.33-6.34V8.69a8.17 8.17 0 0 0 4.78 1.52V6.75a4.85 4.85 0 0 1-1.01-.06z"/></svg>
+          TikTok
+        </a>
+        <a href="https://www.linkedin.com/in/moniquewasserman/" class="social-btn" target="_blank">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.064 2.064 0 1 1 2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+          LinkedIn
+        </a>
+      </div>
+    </div>
+
+    <!-- Seção 1 -->
+    <div class="section-divider">
+      <div class="section-divider-line"></div>
+      <div class="section-divider-label">Aprenda comigo</div>
+      <div class="section-divider-line"></div>
+    </div>
+
+    <!-- Claude na Prática - DESTAQUE -->
+    <div class="destaque-wrapper">
+      <a href="https://claude.moniquetecnologia.com.br/?utm_source=linkbio&utm_medium=botao&utm_campaign=claude-na-pratica" class="btn-window btn-claude">
+        <div class="destaque-bar">
+          <span class="destaque-bar-left">🔥 Inscrições abertas</span>
+          <span class="destaque-bar-right">10 nov · 19h–22h</span>
+        </div>
+        <div class="btn-content">
+          <div class="btn-emoji">⚡</div>
+          <div class="btn-left">
+            <span class="btn-title">Claude na Prática</span>
+            <span class="btn-sub">3 horas ao vivo. A gente faz junto e você sai usando de verdade.</span>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:5px;">
+              <span class="badge">📅 10 de novembro</span>
+              <span class="badge">⏰ 19h às 22h</span>
+              <span class="badge">🎥 Ao vivo</span>
+            </div>
+          </div>
+          <div class="btn-cta">Quero!</div>
+        </div>
+      </a>
+    </div>
+
+    <!-- Grupo -->
+    <a href="https://linkgrupo.moniquetecnologia.com.br/?utm_source=linkbio&utm_medium=botao&utm_campaign=grupo-whatsapp" class="btn-window btn-grupo">
+      <div class="btn-bar">
+        <div class="mac-dots">
+          <div class="mac-dot"></div><div class="mac-dot"></div><div class="mac-dot"></div>
+        </div>
+        <div class="window-title">grupo no whatsapp</div>
+      </div>
+      <div class="btn-content">
+        <div class="btn-emoji">💬</div>
+        <div class="btn-left">
+          <span class="btn-title">Grupo de tecnologia no WhatsApp</span>
+          <span class="btn-sub">Ferramentas e descobertas de tecnologia direto no seu celular.</span>
+          <div class="badge"><div class="counter-dot"></div>Entrada gratuita</div>
+        </div>
+        <div class="btn-cta">Acessar</div>
+      </div>
+    </a>
+
+    <!-- Consultoria -->
+    <a href="https://wa.me/5511927481016?text=Oi%20Monique!%20Quero%20saber%20mais%20da%20consultoria%20individual" class="btn-window btn-mentoria">
+      <div class="btn-bar">
+        <div class="mac-dots">
+          <div class="mac-dot"></div><div class="mac-dot"></div><div class="mac-dot"></div>
+        </div>
+        <div class="window-title">consultoria individual</div>
+      </div>
+      <div class="btn-content">
+        <div class="btn-emoji">🎯</div>
+        <div class="btn-left">
+          <span class="btn-title">Consultoria individual</span>
+          <span class="btn-sub">3 sessões personalizadas para trazer a tecnologia para dentro da sua realidade.</span>
+          <div class="badge">Vagas limitadas · Sob consulta</div>
+        </div>
+        <div class="btn-cta">Acessar</div>
+      </div>
+    </a>
+
+    <!-- Convites -->
+    <a href="https://palestrante.moniquetecnologia.com.br/?utm_source=linkbio&utm_medium=botao&utm_campaign=convites" class="btn-window btn-convites">
+      <div class="btn-bar">
+        <div class="mac-dots">
+          <div class="mac-dot"></div><div class="mac-dot"></div><div class="mac-dot"></div>
+        </div>
+        <div class="window-title">convites e parcerias</div>
+      </div>
+      <div class="btn-content">
+        <div class="btn-emoji">🎤</div>
+        <div class="btn-left">
+          <span class="btn-title">Convites e parcerias</span>
+          <span class="btn-sub">Palestras, podcasts, mentorias e colaborações. Me chama.</span>
+        </div>
+        <div class="btn-cta">Acessar</div>
+      </div>
+    </a>
+
+    <!-- Seção 2 -->
+    <div class="section-divider">
+      <div class="section-divider-line"></div>
+      <div class="section-divider-label">O que eu uso e indico</div>
+      <div class="section-divider-line"></div>
+    </div>
+
+    <!-- Ferramentas -->
+    <a href="https://linktr.ee/meuamigoaplicativo?utm_source=linkbio&utm_medium=botao&utm_campaign=ferramentas" class="btn-window btn-ferramentas">
+      <div class="btn-bar">
+        <div class="mac-dots">
+          <div class="mac-dot"></div><div class="mac-dot"></div><div class="mac-dot"></div>
+        </div>
+        <div class="window-title">ferramentas</div>
+      </div>
+      <div class="btn-content">
+        <div class="btn-emoji">🛠️</div>
+        <div class="btn-left">
+          <span class="btn-title">Ferramentas que uso e recomendo</span>
+          <span class="btn-sub">Só o que testei de verdade no meu negócio</span>
+        </div>
+        <div class="btn-cta">Acessar</div>
+      </div>
+    </a>
+
+    <!-- Produtos -->
+    <a href="https://indicacoesprodutos.moniquetecnologia.com.br/?utm_source=linkbio&utm_medium=botao&utm_campaign=produtos" class="btn-window btn-produtos">
+      <div class="btn-bar">
+        <div class="mac-dots">
+          <div class="mac-dot"></div><div class="mac-dot"></div><div class="mac-dot"></div>
+        </div>
+        <div class="window-title">produtos</div>
+      </div>
+      <div class="btn-content">
+        <div class="btn-emoji">📦</div>
+        <div class="btn-left">
+          <span class="btn-title">Produtos que recomendo</span>
+          <span class="btn-sub">Gadgets e produtos que uso no dia a dia</span>
+        </div>
+        <div class="btn-cta">Acessar</div>
+      </div>
+    </a>
+
+    <div class="footer">// @moniquetecnologia · tecnologia pra vida real</div>
+
+  </div>
+
+  <script>
+    const canvas = document.getElementById('particles');
+    const ctx = canvas.getContext('2d');
+
+    function resize() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    resize();
+    window.addEventListener('resize', resize);
+
+    const particles = Array.from({length: 35}, () => ({
+      x: Math.random() * window.innerWidth,
+      y: Math.random() * window.innerHeight,
+      size: Math.random() * 1.5 + 0.3,
+      speedX: (Math.random() - 0.5) * 0.35,
+      speedY: (Math.random() - 0.5) * 0.35,
+      color: ['#0057B8','#FF6B2B','#FF3E8A'][Math.floor(Math.random() * 3)]
+    }));
+
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      for (let i = 0; i < particles.length; i++) {
+        for (let j = i + 1; j < particles.length; j++) {
+          const dx = particles[i].x - particles[j].x;
+          const dy = particles[i].y - particles[j].y;
+          const dist = Math.sqrt(dx*dx + dy*dy);
+          if (dist < 110) {
+            ctx.beginPath();
+            ctx.strokeStyle = `rgba(0,87,184,${0.15 * (1 - dist/110)})`;
+            ctx.lineWidth = 0.5;
+            ctx.moveTo(particles[i].x, particles[i].y);
+            ctx.lineTo(particles[j].x, particles[j].y);
+            ctx.stroke();
+          }
+        }
+      }
+
+      particles.forEach(p => {
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fillStyle = p.color + '66';
+        ctx.fill();
+        p.x += p.speedX;
+        p.y += p.speedY;
+        if (p.x < 0 || p.x > canvas.width) p.speedX *= -1;
+        if (p.y < 0 || p.y > canvas.height) p.speedY *= -1;
+      });
+
+      requestAnimationFrame(draw);
+    }
+    draw();
+  </script>
+  <!-- Cloudflare Web Analytics -->
+  <script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "b2207e2c12b44cd28ace70b898990840"}'></script>
+  <!-- End Cloudflare Web Analytics -->
+</body>
+</html>
